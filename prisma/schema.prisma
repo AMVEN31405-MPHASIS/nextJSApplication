@@ -1,0 +1,85 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Distributor {
+  id        String     @id @default(uuid())
+  code      String     @unique
+  name      String
+  email     String?
+  isActive  Boolean    @default(true)
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  responses Response[]
+
+  @@index([isActive])
+}
+
+model Questionnaire {
+  id          String     @id @default(uuid())
+  title       String
+  description String?
+  version     Int        @default(1)
+  isActive    Boolean    @default(true)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  responses   Response[]
+
+  @@index([isActive])
+}
+
+model Response {
+  id              String        @id @default(uuid())
+  distributorId   String
+  questionnaireId String
+  payload         Json
+  submittedAt     DateTime      @default(now())
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+  distributor     Distributor   @relation(fields: [distributorId], references: [id], onDelete: Restrict)
+  questionnaire   Questionnaire @relation(fields: [questionnaireId], references: [id], onDelete: Restrict)
+
+  @@index([distributorId])
+  @@index([questionnaireId])
+  @@index([submittedAt])
+}
+
+model DistributorProfilingRequest {
+  id                        String   @id @default(uuid())
+  arnCode                   String
+  distributorType           String
+  associatedBranchPincode   String?
+  familyArnExists           Boolean
+  familyArnCode             String?
+  yearsAsMfd                Int
+  activeClientCount         Int
+  professionOtherThanAdvisor String?
+  preferredAssetClass       String
+  transactionPlatforms      String[]
+  languagePreference        String
+  clientInvestmentPreference String
+  businessSupportNeeded     String?
+  socialMediaHandle         String?
+  hasFamilyOffice           Boolean
+  createdAt                 DateTime @default(now())
+  updatedAt                 DateTime @updatedAt
+}
+
+model Master {
+  id          String   @id @default(uuid())
+  category    String
+  key         String
+  value       String
+  description String?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([category, key])
+  @@index([category])
+}
